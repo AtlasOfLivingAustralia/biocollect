@@ -148,6 +148,7 @@
           },
           {
             "name": "turtleObservations",
+            "allowRowDelete": false,
             "dataType": "list",
             "columns": [
               {
