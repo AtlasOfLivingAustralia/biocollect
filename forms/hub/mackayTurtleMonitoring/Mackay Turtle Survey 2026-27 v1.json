@@ -19,6 +19,7 @@
       "collapsedByDefault": false,
       "template": {
         "modelName": "Mackay Turtle Survey 2026-27",
+        "excludeAbsenceRecord": true,
         "record": true,
         "dataModel": [
           {
@@ -42,6 +43,45 @@
             "description": "The name of the person or group undertaking the survey",
             "validate": "required"
           },
+
+          {
+            "dataType": "time",
+            "name": "timeOnBeach",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "timeOnBeach",
+            "measurementType": "time",
+            "description": "Time the beach walk started"
+          },
+          {
+            "dataType": "time",
+            "name": "timeOffBeach",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "timeOffBeach",
+            "measurementType": "time",
+            "description": "Time the beach walk finished"
+          },
+          {
+            "dataType": "number",
+            "name": "distanceWalked",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "kilometres",
+            "measurementUnitID": "distanceWalked",
+            "measurementType": "number",
+            "decimalPlaces": 2,
+            "validate": "min[0]",
+            "description": "Distance walked along the beach in kilometres. Enter manually if known."
+          },
+          {
+            "dataType": "text",
+            "name": "beachWalkObservationNotes",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "beachWalkObservationNotes",
+            "measurementType": "text",
+            "description": "General beach walk observations, including tracks, nests and relocations"
+          },
           {
             "dataType": "text",
             "name": "beachName",
@@ -49,7 +89,6 @@
             "measurementUnit": "unitless",
             "measurementUnitID": "beachName",
             "measurementType": "text",
-            "validate": "required",
             "constraints": [
               "Freshwater Point",
               "Armstrong Beach",
@@ -83,8 +122,7 @@
             "indexName": "nestNumber",
             "measurementType": "text",
             "dataType": "text",
-            "description": "Enter the identification number of the nest",
-            "validate": "required"
+            "description": "Enter the identification number of the nest"
           },
           {
             "name": "tagNumber",
@@ -106,8 +144,81 @@
             "dataType": "species",
             "name": "species",
             "dwcAttribute": "scientificName",
-            "description": "The name of the turtle species observed.",
-            "validate": "required"
+            "description": "The name of the turtle species observed."
+          },
+          {
+            "name": "turtleObservations",
+            "dataType": "list",
+            "columns": [
+              {
+                "name": "species",
+                "dataType": "species",
+                "dwcAttribute": "scientificName",
+                "noEdit": true
+              },
+              {
+                "name": "individualCount",
+                "dataType": "number",
+                "dwcAttribute": "individualCount",
+                "validate": "integer,min[0]"
+              }
+            ],
+            "defaultRows": [
+              {
+                "species": {
+                  "name": "Loggerhead Turtle (Caretta caretta)",
+                  "scientificName": "Caretta caretta",
+                  "guid": "https://biodiversity.org.au/afd/taxa/910b27e8-19c3-4194-b55a-fd95a80ccdf9",
+                  "commonName": "Loggerhead Turtle"
+                },
+                "individualCount": 0
+              },
+              {
+                "species": {
+                  "name": "Green Turtle (Chelonia mydas)",
+                  "scientificName": "Chelonia mydas",
+                  "guid": "https://biodiversity.org.au/afd/taxa/2d605472-979b-49b4-aed3-03a384e9f706",
+                  "commonName": "Green Turtle"
+                },
+                "individualCount": 0
+              },
+              {
+                "species": {
+                  "name": "Leatherback Turtle (Dermochelys coriacea)",
+                  "scientificName": "Dermochelys coriacea",
+                  "guid": "https://biodiversity.org.au/afd/taxa/9b31383c-4745-4b8f-a3bd-8b9e91619e47",
+                  "commonName": "Leatherback Turtle"
+                },
+                "individualCount": 0
+              },
+              {
+                "species": {
+                  "name": "Hawksbill Turtle (Eretmochelys imbricata)",
+                  "scientificName": "Eretmochelys imbricata",
+                  "guid": "https://biodiversity.org.au/afd/taxa/96133221-771a-40d0-8368-ad428a55aaaa",
+                  "commonName": "Hawksbill Turtle"
+                },
+                "individualCount": 0
+              },
+              {
+                "species": {
+                  "name": "Olive Ridley Turtle (Lepidochelys olivacea)",
+                  "scientificName": "Lepidochelys olivacea",
+                  "guid": "https://biodiversity.org.au/afd/taxa/9a977391-19d1-407a-b979-5d0fa4c49f32",
+                  "commonName": "Olive Ridley Turtle"
+                },
+                "individualCount": 0
+              },
+              {
+                "species": {
+                  "name": "Flatback Turtle (Natator depressus)",
+                  "scientificName": "Natator depressus",
+                  "guid": "https://biodiversity.org.au/afd/taxa/10df901b-8003-42bf-9885-7700f6ff9a88",
+                  "commonName": "Flatback Turtle"
+                },
+                "individualCount": 0
+              }
+            ]
           },
           {
             "dataType": "text",
@@ -121,7 +232,6 @@
             "measurementUnit": "unitless",
             "measurementUnitID": "activityCode",
             "measurementType": "text",
-            "validate": "required",
             "constraints": [
               "X - Laid Eggs",
               "< - Laid/Disturbed",
@@ -321,20 +431,6 @@
           },
           {
             "dataType": "number",
-            "name": "unhatchedDevelopmentTotalCount",
-            "dwcAttribute": "measurementValue",
-            "measurementUnit": "integer",
-            "measurementUnitID": "unhatchedDevelopmentTotalCount",
-            "measurementType": "number",
-            "computed": {
-              "expression": "unhatchedDevelopmentStage2Count+unhatchedDevelopmentStage3Count+unhatchedDevelopmentStage4Count+unhatchedDevelopmentStage5Count+unhatchedDevelopmentStage6Count"
-            },
-            "readOnly": true,
-            "noEdit": true,
-            "decimalPlaces": 0
-          },
-          {
-            "dataType": "number",
             "name": "undevelopedEggsCount",
             "dwcAttribute": "measurementValue",
             "measurementUnit": "integer",
@@ -477,6 +573,7 @@
                     "boxed": true,
                     "type": "section",
                     "title": "Event information",
+
                     "items": [
                       {
                         "preLabel": "Date",
@@ -489,9 +586,30 @@
                         "type": "time"
                       },
                       {
-                        "preLabel": "Recorder",
+                        "preLabel": "Person starting walk",
                         "source": "recordedBy",
                         "type": "text"
+                      },
+                      {
+                        "preLabel": "Time on beach",
+                        "source": "timeOnBeach",
+                        "type": "time"
+                      },
+                      {
+                        "preLabel": "Time off beach",
+                        "source": "timeOffBeach",
+                        "type": "time"
+                      },
+                      {
+                        "preLabel": "Distance walked (km)",
+                        "source": "distanceWalked",
+                        "type": "number"
+                      },
+                      {
+                        "preLabel": "Observation notes",
+                        "source": "beachWalkObservationNotes",
+                        "type": "textarea",
+                        "rows": 4
                       },
                       {
                         "type": "image",
@@ -502,6 +620,35 @@
                         "displayOptions": {
                           "showRemoveButtonWithImage": true
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "boxed": true,
+                    "type": "section",
+                    "title": "Turtle Observations",
+                    "items": [
+                      {
+                        "source": "turtleObservations",
+                        "type": "table",
+                        "userAddedRows": false,
+                        "tableDataUploadVisible": false,
+                        "disableTableUpload": true,
+                        "allowRowDelete": false,
+                        "allowHeaderWrap": true,
+                        "columns": [
+                          {
+                            "title": "Turtle species",
+                            "source": "species",
+                            "type": "speciesSelect",
+                            "noEdit": true
+                          },
+                          {
+                            "title": "Count",
+                            "source": "individualCount",
+                            "type": "number"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -527,7 +674,7 @@
                       },
                       {
                         "preLabel": "Tag position",
-                        "source": "tagNumber",
+                        "source": "tagPosition",
                         "type": "text"
                       },
                       {
