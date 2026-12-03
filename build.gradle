@@ -112,8 +112,7 @@ dependencies {
     implementation "com.drewnoakes:metadata-extractor:${metadataExtractorVersion}"
     implementation "org.imgscalr:imgscalr-lib:${imgscalrVersion}"
     implementation "org.apache.httpcomponents:httpmime:${httpmimeVersion}"
-    implementation "com.vividsolutions:jts:${jtsVersion}"
-
+    implementation "org.locationtech.jts:jts-core:${jtsVersion}"
     implementation "org.geotools.xsd:gt-xsd-kml:${geoToolsVersion}"
     implementation "org.geotools:gt-shapefile:${geoToolsVersion}"
     implementation "org.geotools:gt-geojson:${geoToolsVersion}"

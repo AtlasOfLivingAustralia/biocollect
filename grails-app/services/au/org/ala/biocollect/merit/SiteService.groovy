@@ -2,9 +2,9 @@ package au.org.ala.biocollect.merit
 
 import au.org.ala.biocollect.GeometryUtils
 import au.org.ala.biocollect.ProjectActivityService
-import com.vividsolutions.jts.geom.Geometry
-import com.vividsolutions.jts.geom.Point
-import com.vividsolutions.jts.io.WKTReader
+import org.locationtech.jts.geom.Geometry
+import org.locationtech.jts.geom.Point
+import org.locationtech.jts.io.WKTReader
 import grails.converters.JSON
 import grails.web.mapping.LinkGenerator
 import grails.web.servlet.mvc.GrailsParameterMap
