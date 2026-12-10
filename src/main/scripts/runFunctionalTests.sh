@@ -14,7 +14,7 @@ trap cleanup EXIT
 start_background() {
     local log_name=$1
     shift
-    "$@" >> "$BIOCOLLECT_DIR/logs/${log_name}.log" 2>&1 &
+    "$@" &> "$BIOCOLLECT_DIR/logs/${log_name}.log" &
     BACKGROUND_PIDS+=($!)
 }
 
@@ -111,7 +111,7 @@ until nc -z localhost 8080; do
   if [ "$ecodata_attempt" -ge "$ECODATA_MAX_ATTEMPTS" ]; then
     echo "ERROR: Ecodata failed to start on port 8080."
     echo "Last 100 lines of ecodata.log:"
-    tail -n 100 "$ECODATA_LOCAL_DIR/logs/ecodata.log"
+    tail -n 100 "$BIOCOLLECT_DIR/logs/ecodata.log"
     exit 1
   fi
 
