@@ -102,7 +102,7 @@ echo "Starting ecodata from $(pwd)"
 start_background ecodata env GRADLE_OPTS="-Xmx1g" ./gradlew bootRun "-Dorg.gradle.jvmargs=-Xmx1g" -Dgrails.env=meritfunctionaltest  --stacktrace --info --console=plain
 
 # Check that ecodata starts successfully
-ECODATA_MAX_ATTEMPTS=60
+ECODATA_MAX_ATTEMPTS=120
 ecodata_attempt=0
 
 until nc -z localhost 8080; do
