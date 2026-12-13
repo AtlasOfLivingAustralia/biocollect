@@ -57,6 +57,8 @@ repositories {
     maven { url "https://nexus.ala.org.au/content/groups/public/" }
     maven { url "https://nexus.ala.org.au/content/repositories/snapshots" }
     mavenCentral()
+
+    maven { url "https://repo.osgeo.org/repository/release/" }
 }
 
 // Groovy 4 artifacts moved from org.codehaus.groovy to org.apache.groovy.
@@ -145,8 +147,7 @@ dependencies {
     implementation "com.drewnoakes:metadata-extractor:${metadataExtractorVersion}"
     implementation "org.imgscalr:imgscalr-lib:${imgscalrVersion}"
     implementation "org.apache.httpcomponents:httpmime:${httpmimeVersion}"
-    implementation "com.vividsolutions:jts:${jtsVersion}"
-
+    implementation "org.locationtech.jts:jts-core:${jtsVersion}"
     implementation "org.geotools.xsd:gt-xsd-kml:${geoToolsVersion}"
     implementation "org.geotools:gt-shapefile:${geoToolsVersion}"
     implementation "org.geotools:gt-geojson:${geoToolsVersion}"
@@ -273,6 +274,25 @@ task _Events {
         println "${project.projectDir}/_events.groovy"
         new GroovyScriptEngine(["${project.projectDir}"] as String[]).run("_events.groovy", new Binding(['projectDir': project.projectDir]))
     }
+}
+
+tasks.register('prepareKarmaAssets', Sync) {
+    if (Boolean.valueOf(inplace)) {
+        dependsOn ':ecodata-client-plugin:jar'
+    }
+    from {
+        def plugin = configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.find {
+            it.moduleVersion.id.group == 'org.grails.plugins' && it.name == 'ecodata-client-plugin'
+        }
+        if (!plugin) {
+            throw new GradleException('ecodata-client-plugin was not found on the runtime classpath')
+        }
+        zipTree(plugin.file)
+    }
+    include 'META-INF/assets/**'
+    eachFile { details -> details.path = details.path.substring('META-INF/assets/'.length()) }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('karma-plugin-assets')
 }
 
 // the tasks used here for dependsOn may be incomplete/incorrect

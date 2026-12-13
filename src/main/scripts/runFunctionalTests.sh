@@ -14,7 +14,7 @@ trap cleanup EXIT
 start_background() {
     local log_name=$1
     shift
-    "$@" >> "$BIOCOLLECT_DIR/logs/${log_name}.log" 2>&1 &
+    "$@" &> "$BIOCOLLECT_DIR/logs/${log_name}.log" &
     BACKGROUND_PIDS+=($!)
 }
 
@@ -101,12 +101,25 @@ echo "Starting ecodata from `pwd`"
 ls -la
 start_background ecodata env GRADLE_OPTS="-Xmx1g" ./gradlew :bootRun "-Dorg.gradle.jvmargs=-Xmx1g" -Dgrails.env=meritfunctionaltest
 
-# check that ecodata is running
-while ! nc -z localhost 8080; do
-  echo "Waiting for ecodata to start on port 8080..."
+# Check that ecodata starts successfully
+ECODATA_MAX_ATTEMPTS=120
+ecodata_attempt=0
+
+until nc -z localhost 8080; do
+  ecodata_attempt=$((ecodata_attempt + 1))
+
+  if [ "$ecodata_attempt" -ge "$ECODATA_MAX_ATTEMPTS" ]; then
+    echo "ERROR: Ecodata failed to start on port 8080."
+    echo "Last 100 lines of ecodata.log:"
+    tail -n 100 "$BIOCOLLECT_DIR/logs/ecodata.log"
+    exit 1
+  fi
+
+  echo "Waiting for ecodata to start on port 8080... ($ecodata_attempt/$ECODATA_MAX_ATTEMPTS)"
   sleep 5
 done
 
+echo "Ecodata is running on port 8080."
 
 cd $BIOCOLLECT_DIR
 echo "Starting biocollect from `pwd`"

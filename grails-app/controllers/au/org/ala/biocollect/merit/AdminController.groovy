@@ -28,6 +28,7 @@ class AdminController {
     def documentService
     def projectActivityService
     def webService
+    def utilService
     UserService userService
     grails.core.GrailsApplication grailsApplication
     def roleService
@@ -112,12 +113,13 @@ class AdminController {
 
     @PreAuthorise(accessLevel = 'alaAdmin', redirectController = "admin")
     def settings() {
-        def settings = []
+        List sensitiveKeys = grailsApplication.config.getProperty('sensitiveKeys', List, []).collect { it.toLowerCase() }
+        def javaStuff = []
         def grailsStuff = []
+        def settings = []
 
-        // Traverse config recursively to preserve Closures as executable objects.
-        // Grails 7 PropertySourcesConfig is Iterable over Map.Entry, so two-arg
-        // each { k, v -> } fails; iterate entrySet and unpack key/value instead.
+// Recursively flatten configuration while preserving Closures.
+// Grails 7 PropertySourcesConfig is Iterable over Map.Entry.
         def flattenConfig
         flattenConfig = { Object source, String prefix = '' ->
             Map<String, Object> result = [:]
@@ -126,22 +128,52 @@ class AdminController {
                 source.entrySet().each { entry ->
                     def k = entry.key
                     def v = entry.value
+
                     String newKey = prefix ? "${prefix}.${k}" : k.toString()
-                    if (v instanceof Map && !(v instanceof Closure)) {
+
+                    if (v instanceof Map) {
                         result.putAll(flattenConfig(v, newKey))
                     } else {
                         result[newKey] = v
                     }
                 }
+            } else if (source instanceof Iterable) {
+                source.each { entry ->
+                    if (entry instanceof Map.Entry) {
+                        String newKey = prefix ?
+                                "${prefix}.${entry.key}" : entry.key.toString()
+
+                        def v = entry.value
+
+                        if (v instanceof Map) {
+                            result.putAll(flattenConfig(v, newKey))
+                        } else {
+                            result[newKey] = v
+                        }
+                    }
+                }
             }
+
             return result
         }
 
+// Flatten Grails configuration
         Map<String, Object> flatConfig = flattenConfig(grailsApplication.config)
 
         flatConfig.each { key, val ->
+
+            String lowerKey = key.toLowerCase()
+
+            // Check whether the configuration key is sensitive
+            boolean isSensitive = sensitiveKeys.any { sensitiveKey ->
+                lowerKey.contains(sensitiveKey.toLowerCase())
+            }
+
             def value
-            if (val instanceof Closure) {
+
+            if (isSensitive) {
+                value = '********'
+            } else if (val instanceof Closure) {
                 try {
                     // Execute closure with current configuration context
                     value = val.call(grailsApplication.config)?.toString()
@@ -152,22 +184,29 @@ class AdminController {
                 value = val?.toString()
             }
 
-            def item = [key: key, value: value, comment: '']
-            if (key.startsWith("grails.")) {
+            def item = [
+                    key: key,
+                    value: value,
+                    comment: ''
+            ]
+
+            if (key.startsWith('grails.')) {
                 grailsStuff << item
+            } else if (key.startsWith('java.')) {
+                javaStuff << item
             } else {
                 settings << item
             }
         }
 
-        [settings: settings, grailsStuff: grailsStuff]
+        [settings: settings, grailsStuff: grailsStuff, javaStuff: javaStuff]
     }
 
     @PreAuthorise(accessLevel = 'siteAdmin', redirectController = "admin")
     def editSettingText(String id) {
         def content
         def layout = params.layout?:"adminLayout"
-        def returnUrl = params.returnUrl?:g.createLink(controller:'admin', action:'staticPages', absolute: true )
+        def returnUrl = utilService.isRedirectSafe(params.returnUrl) ? params.returnUrl : g.createLink(controller:'admin', action:'staticPages', absolute: true )
         def returnAction = returnUrl.tokenize("/")[-1]
         def returnLabel = GrailsNameUtils.getScriptName(returnAction).replaceAll('-',' ').capitalize()
         SettingPageType type = SettingPageType.getForName(id)
@@ -193,7 +232,7 @@ class AdminController {
     def saveTextAreaSetting() {
         def text = params.textValue
         def settingKey = params.settingKey
-        def returnUrl = params.returnUrl?:g.createLink(controller:'admin', action:'settings', absolute: true )
+        def returnUrl = utilService.isRedirectSafe(params.returnUrl) ? params.returnUrl : g.createLink(controller:'admin', action:'settings', absolute: true )
 
         if (settingKey) {
             SettingPageType type = SettingPageType.getForKey(settingKey)
@@ -211,7 +250,8 @@ class AdminController {
         redirect(uri: returnUrl)
     }
 
-    def reloadConfig = {
+    @PreAuthorise(accessLevel = 'alaAdmin', redirectController = "admin")
+    def reloadConfig() {
         // reload system config
         def resolver = new PathMatchingResourcePatternResolver()
         def resource = resolver.getResource(grailsApplication.config.getProperty('reloadable.cfgs', List)?.getAt(0))

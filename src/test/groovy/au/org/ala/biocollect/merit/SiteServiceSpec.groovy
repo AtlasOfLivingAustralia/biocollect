@@ -88,4 +88,18 @@ class SiteServiceSpec extends Specification implements AutowiredTest{
         response.isPointInsideProjectArea == true
         response.address == null
     }
+
+    def "calculateSiteCentroid should return the centroid of the spatial portal shape"() {
+        given:
+        def spatialPortalSiteId = 123
+        def wkt = "POLYGON((0 0, 0 10, 10 10, 10 0, 0 0))"
+
+        when:
+        def centroid = service.calculateSiteCentroid(spatialPortalSiteId)
+
+        then:
+        1 * service.webService.get("/ws/shape/wkt/123") >> wkt
+        centroid.x == 5.0d
+        centroid.y == 5.0d
+    }
 }
