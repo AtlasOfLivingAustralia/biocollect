@@ -7,7 +7,7 @@ import grails.plugin.cache.CacheEvict
 import grails.util.Environment
 import grails.util.GrailsNameUtils
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
-import org.springframework.web.multipart.MultipartHttpServletRequest
+import org.springframework.web.multipart.support.MultipartResolutionDelegate
 import static grails.async.Promises.task
 import au.org.ala.web.SSO
 
@@ -82,7 +82,7 @@ class AdminController {
 
         def results
 
-        if (request instanceof MultipartHttpServletRequest) {
+        if (MultipartResolutionDelegate.isMultipartRequest(request)) {
             def file = request.getFile('projectData')
             if (file) {
                 results = importService.importUserPermissionsCsv(file.inputStream)
@@ -114,12 +114,12 @@ class AdminController {
     @PreAuthorise(accessLevel = 'alaAdmin', redirectController = "admin")
     def settings() {
         List sensitiveKeys = grailsApplication.config.getProperty('sensitiveKeys', List, []).collect { it.toLowerCase() }
-        def javaStuff = []
-        def grailsStuff = []
         def settings = []
-
-// Recursively flatten configuration while preserving Closures.
-// Grails 7 PropertySourcesConfig is Iterable over Map.Entry.
+        def grailsStuff = []
+        def javaStuff = []
+        // Traverse config recursively to preserve Closures as executable objects.
+        // Grails 7 PropertySourcesConfig is Iterable over Map.Entry, so two-arg
+        // each { k, v -> } fails; iterate entrySet and unpack key/value instead.
         def flattenConfig
         flattenConfig = { Object source, String prefix = '' ->
             Map<String, Object> result = [:]
@@ -128,10 +128,8 @@ class AdminController {
                 source.entrySet().each { entry ->
                     def k = entry.key
                     def v = entry.value
-
                     String newKey = prefix ? "${prefix}.${k}" : k.toString()
-
-                    if (v instanceof Map) {
+                    if (v instanceof Map && !(v instanceof Closure)) {
                         result.putAll(flattenConfig(v, newKey))
                     } else {
                         result[newKey] = v
@@ -329,7 +327,7 @@ class AdminController {
      */
     def importProjectData() {
 
-        if (request instanceof MultipartHttpServletRequest) {
+        if (MultipartResolutionDelegate.isMultipartRequest(request)) {
             def file = request.getFile('projectData')
 
             if (file) {
@@ -366,7 +364,7 @@ class AdminController {
      * errors that were encountered.
      */
     def importPlanData() {
-        if (request instanceof MultipartHttpServletRequest) {
+        if (MultipartResolutionDelegate.isMultipartRequest(request)) {
             def file = request.getFile('planData')
 
             if (file) {
@@ -569,7 +567,7 @@ class AdminController {
 
 
     def importSightingsData() {
-        if (request instanceof MultipartHttpServletRequest) {
+        if (MultipartResolutionDelegate.isMultipartRequest(request)) {
             def file = request.getFile('sightingsData')
 
             if (file) {

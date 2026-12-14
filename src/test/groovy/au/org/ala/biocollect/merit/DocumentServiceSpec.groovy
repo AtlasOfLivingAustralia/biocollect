@@ -6,6 +6,7 @@ import grails.testing.spring.AutowiredTest
 import grails.web.servlet.mvc.GrailsParameterMap
 import org.grails.web.converters.marshaller.json.CollectionMarshaller
 import org.grails.web.converters.marshaller.json.MapMarshaller
+import org.springframework.mock.web.MockHttpServletRequest
 import spock.lang.Specification
 /**
  * Tests the document service.
@@ -22,7 +23,6 @@ class DocumentServiceSpec extends Specification implements AutowiredTest {
     ActivityService activityService = Mock(ActivityService)
     SearchService searchService = Mock(SearchService)
     ProjectService projectService = Mock(ProjectService)
-    SettingService settingService = Mock(SettingService)
 
     def setup() {
         SettingService.setHubConfig(new HubSettings([urlPath: 'ala']))
@@ -33,13 +33,14 @@ class DocumentServiceSpec extends Specification implements AutowiredTest {
         service.activityService = activityService
         service.searchService = searchService
         service.projectService = projectService
-        service.settingService = settingService
+        service.settingService = new SettingService()
         service.grailsApplication = grailsApplication
     }
 
     def cleanup() {
         SettingService.clearHubConfig()
     }
+
 
     def "only project members can edit or delete project documents"() {
         setup:
@@ -201,9 +202,10 @@ class DocumentServiceSpec extends Specification implements AutowiredTest {
         String projectId = document.projectId
         String searchInRole = "magazines"
         String query = "role:" + searchInRole + " AND projectId:" + projectId
-        List DOCUMENT_FILTER = ["className:au.org.ala.ecodata.Document"]
+        List DOCUMENT_FILTER = ["-role:mainImage", "-role:logo", "className:au.org.ala.ecodata.Document"]
         String hub = "nesp"
         String userId = 'u1'
+        SettingService.setHubConfig(new HubSettings([urlPath: hub]))
 
         Map params = [
                 offset:0,
@@ -215,19 +217,19 @@ class DocumentServiceSpec extends Specification implements AutowiredTest {
                 type:searchType,
                 searchInRole: searchInRole
         ]
-        GrailsParameterMap paramsMap = new GrailsParameterMap(params, null)
 
         when:
-        Map documents = service.allDocumentsSearch(paramsMap)
+        Map documents = service.allDocumentsSearch(new GrailsParameterMap([searchTerm: searchTerm, searchType: searchType, searchInRole: searchInRole, sort: sort, order: order, projectId: projectId], new MockHttpServletRequest()))
 
         then:
-        1 * service.searchService.fulltextSearch(_,true) >> [documentId:'doc1', role:'magazines']
-        documents
+        1 * service.userService.userIsAlaAdmin() >> true
+        1 * service.userService.getCurrentUserId() >> userId
+        1 * service.searchService.fulltextSearch(params, true) >> [documentId:'doc1', role:'magazines']
+        documents == [documentId:'doc1', role:'magazines']
     }
 
     def "retrieve hub documents when hub is passed"() {
         setup:
-        Map project = [projectId: 'proj1']
         List searchResults =[[_source:[projectId:'proj1', documentId:'doc2']]]
 
         String searchTerm = ""
@@ -237,8 +239,9 @@ class DocumentServiceSpec extends Specification implements AutowiredTest {
         String projectId = ""
         String searchInRole = "magazines"
         String query = "role:" + searchInRole
-        List DOCUMENT_FILTER = ["publiclyViewable:true","className:au.org.ala.ecodata.Document"]
+        List DOCUMENT_FILTER = ["-role:mainImage", "-role:logo", "publiclyViewable:true", "className:au.org.ala.ecodata.Document"]
         String hub = "nesp"
+        SettingService.setHubConfig(new HubSettings([urlPath: hub]))
 
         Map params = [
                 offset:0,
@@ -251,13 +254,12 @@ class DocumentServiceSpec extends Specification implements AutowiredTest {
                 type:searchType,
                 searchInRole: searchInRole
         ]
-        GrailsParameterMap paramsMap = new GrailsParameterMap(params, null)
 
         when:
-        Map documents = service.allDocumentsSearch(paramsMap)
+        Map documents = service.allDocumentsSearch(new GrailsParameterMap([searchTerm: searchTerm, searchType: searchType, searchInRole: searchInRole, sort: sort, order: order, projectId: projectId], new MockHttpServletRequest()))
 
         then:
-        1 * service.searchService.fulltextSearch(_,true) >> [hits:[hits:searchResults]]
-        documents
+        1 * service.searchService.fulltextSearch(params, true) >> [hits:[hits:searchResults]]
+        documents == [hits:[hits:searchResults]]
     }
 }
