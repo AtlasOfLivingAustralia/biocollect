@@ -25,6 +25,7 @@ class DocumentServiceSpec extends Specification implements AutowiredTest {
     ProjectService projectService = Mock(ProjectService)
 
     def setup() {
+        SettingService.setHubConfig(new HubSettings([urlPath: 'ala']))
         JSON.registerObjectMarshaller(new MapMarshaller())
         JSON.registerObjectMarshaller(new CollectionMarshaller())
         service.userService = userService

@@ -135,15 +135,43 @@ class AdminController {
                         result[newKey] = v
                     }
                 }
+            } else if (source instanceof Iterable) {
+                source.each { entry ->
+                    if (entry instanceof Map.Entry) {
+                        String newKey = prefix ?
+                                "${prefix}.${entry.key}" : entry.key.toString()
+
+                        def v = entry.value
+
+                        if (v instanceof Map) {
+                            result.putAll(flattenConfig(v, newKey))
+                        } else {
+                            result[newKey] = v
+                        }
+                    }
+                }
             }
+
             return result
         }
 
+// Flatten Grails configuration
         Map<String, Object> flatConfig = flattenConfig(grailsApplication.config)
 
         flatConfig.each { key, val ->
+
+            String lowerKey = key.toLowerCase()
+
+            // Check whether the configuration key is sensitive
+            boolean isSensitive = sensitiveKeys.any { sensitiveKey ->
+                lowerKey.contains(sensitiveKey.toLowerCase())
+            }
+
             def value
-            if (val instanceof Closure) {
+
+            if (isSensitive) {
+                value = '********'
+            } else if (val instanceof Closure) {
                 try {
                     // Execute closure with current configuration context
                     value = val.call(grailsApplication.config)?.toString()
@@ -154,15 +182,18 @@ class AdminController {
                 value = val?.toString()
             }
 
-            boolean isSensitive = sensitiveKeys.any { sensitiveKey -> key.toLowerCase().contains(sensitiveKey) }
-            if(key.startsWith("grails.")){
-                grailsStuff << (isSensitive ? [key: key, value: "********", comment: '']: [key: key, value: value, comment: ''])
-            }
-            else if (key.startsWith("java.")) {
-                javaStuff << (isSensitive ? [key: key, value: "********", comment: '']: [key: key, value: value, comment: ''])
-            }
-            else {
-                settings << (isSensitive ? [key: key, value: "********", comment: '']: [key: key, value: value, comment: ''])
+            def item = [
+                    key: key,
+                    value: value,
+                    comment: ''
+            ]
+
+            if (key.startsWith('grails.')) {
+                grailsStuff << item
+            } else if (key.startsWith('java.')) {
+                javaStuff << item
+            } else {
+                settings << item
             }
         }
 

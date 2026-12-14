@@ -14,7 +14,7 @@ trap cleanup EXIT
 start_background() {
     local log_name=$1
     shift
-    "$@" >> "$BIOCOLLECT_DIR/logs/${log_name}.log" 2>&1 &
+    "$@" &> "$BIOCOLLECT_DIR/logs/${log_name}.log" &
     BACKGROUND_PIDS+=($!)
 }
 
@@ -113,6 +113,7 @@ ls -la
 start_background ecodata env GRADLE_OPTS="-Xmx1g" ./gradlew :bootRun "-Dorg.gradle.jvmargs=-Xmx1g" -Dgrails.env=meritfunctionaltest
 wait_for_port ecodata 8080 $!
 
+echo "Ecodata is running on port 8080."
 
 cd $BIOCOLLECT_DIR
 echo "Starting biocollect from `pwd`"

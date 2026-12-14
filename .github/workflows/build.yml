@@ -92,7 +92,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: build biocollect before running js unit test to compile dependent js templates
-        run: ./gradlew _Events
+        run: ./gradlew _Events prepareKarmaAssets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
