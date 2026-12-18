@@ -19,7 +19,6 @@
       "collapsedByDefault": false,
       "template": {
         "modelName": "Mackay Turtle Survey 2026-27",
-        "excludeAbsenceRecord": true,
         "record": true,
         "dataModel": [
           {
@@ -43,7 +42,6 @@
             "description": "The name of the person or group undertaking the survey",
             "validate": "required"
           },
-
           {
             "dataType": "time",
             "name": "timeOnBeach",
@@ -350,6 +348,213 @@
             "dataType": "text"
           },
           {
+            "name": "relocatedBy",
+            "dataType": "text",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "relocatedBy",
+            "measurementType": "string",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationRecordedBy",
+            "dataType": "text",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "relocationRecordedBy",
+            "measurementType": "string",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationDate",
+            "dataType": "date",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "datetime",
+            "measurementUnitID": "relocationDate",
+            "measurementType": "date",
+            "validate": "past[now]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationLatitude",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "decimal degrees",
+            "measurementUnitID": "relocationLatitude",
+            "measurementType": "number",
+            "decimalPlaces": 6,
+            "validate": "min[-90],max[90]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationLongitude",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "decimal degrees",
+            "measurementUnitID": "relocationLongitude",
+            "measurementType": "number",
+            "decimalPlaces": 6,
+            "validate": "min[-180],max[180]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationClutchCount",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "integer",
+            "measurementUnitID": "relocationClutchCount",
+            "measurementType": "number",
+            "decimalPlaces": 0,
+            "validate": "custom[integer],min[0]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationYolklessCount",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "integer",
+            "measurementUnitID": "relocationYolklessCount",
+            "measurementType": "number",
+            "decimalPlaces": 0,
+            "validate": "custom[integer],min[0]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "oldTON",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "oldTON",
+            "measurementType": "number",
+            "decimalPlaces": 2,
+            "validate": "min[0]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "oldBON",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "oldBON",
+            "measurementType": "number",
+            "decimalPlaces": 2,
+            "validate": "min[0]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "newTON",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "newTON",
+            "measurementType": "number",
+            "decimalPlaces": 2,
+            "validate": "min[0]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "newBON",
+            "dataType": "number",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "newBON",
+            "measurementType": "number",
+            "decimalPlaces": 2,
+            "validate": "min[0]",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationReason",
+            "dataType": "text",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "relocationReason",
+            "measurementType": "string",
+            "constraints": [
+              "Inundation risk",
+              "Erosion risk",
+              "Heavy traffic area",
+              "Artificial light pollution",
+              "Potential heat stress",
+              "Other"
+            ],
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "\"RZ - Relocation\" in protectionActivity"
+              }
+            ]
+          },
+          {
+            "name": "relocationReasonOther",
+            "dataType": "text",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "unitless",
+            "measurementUnitID": "relocationReasonOther",
+            "measurementType": "string",
+            "behaviour": [
+              {
+                "type": "enable_and_clear",
+                "condition": "relocationReason == \"Other\""
+              }
+            ]
+          },
+          {
             "name": "dateOfEmergence",
             "dwcAttribute": "measurementValue",
             "measurementUnit": "datetime",
@@ -584,7 +789,6 @@
                     "boxed": true,
                     "type": "section",
                     "title": "Event information",
-
                     "items": [
                       {
                         "preLabel": "Date",
@@ -790,6 +994,115 @@
                         "source": "incubationRemarks",
                         "type": "textarea",
                         "rows": 4
+                      }
+                    ]
+                  },
+                  {
+                    "type": "col",
+                    "items": [
+                      {
+                        "boxed": true,
+                        "type": "section",
+                        "title": "Relocation Information",
+                        "items": [
+                          {
+                            "type": "literal",
+                            "source": "<p class='text-muted'>Select RZ - Relocation under Incubation to enable the relocation fields.</p>"
+                          },
+                          {
+                            "preLabel": "Relocated by",
+                            "source": "relocatedBy",
+                            "type": "text"
+                          },
+                          {
+                            "preLabel": "Recorded by",
+                            "source": "relocationRecordedBy",
+                            "type": "text"
+                          },
+                          {
+                            "preLabel": "Date of relocation (E.S.T.)",
+                            "source": "relocationDate",
+                            "type": "date"
+                          },
+                          {
+                            "preLabel": "Latitude of new nest",
+                            "source": "relocationLatitude",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "preLabel": "Longitude of new nest",
+                            "source": "relocationLongitude",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "preLabel": "Total clutch count of nest",
+                            "source": "relocationClutchCount",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "preLabel": "Yolkless eggs (do not include in clutch count)",
+                            "source": "relocationYolklessCount",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "type": "literal",
+                            "source": "<strong>Nest Measurements</strong>"
+                          },
+                          {
+                            "preLabel": "Old TON",
+                            "source": "oldTON",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "preLabel": "Old BON",
+                            "source": "oldBON",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "preLabel": "New TON",
+                            "source": "newTON",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "preLabel": "New BON",
+                            "source": "newBON",
+                            "type": "number",
+                            "displayOptions": {
+                              "allowEmpty": true
+                            }
+                          },
+                          {
+                            "preLabel": "Reason for relocation",
+                            "source": "relocationReason",
+                            "type": "selectOne"
+                          },
+                          {
+                            "preLabel": "Other reason, please specify",
+                            "source": "relocationReasonOther",
+                            "type": "text"
+                          }
+                        ]
                       }
                     ]
                   }
