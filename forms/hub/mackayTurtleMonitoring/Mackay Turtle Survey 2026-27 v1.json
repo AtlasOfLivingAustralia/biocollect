@@ -64,6 +64,17 @@
           },
           {
             "dataType": "number",
+            "name": "totalTimeWalkedMinutes",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "minutes",
+            "measurementUnitID": "totalTimeWalkedMinutes",
+            "measurementType": "number",
+            "decimalPlaces": 0,
+            "validate": "integer,min[0]",
+            "description": "Total time spent walking on the beach, entered manually in minutes"
+          },
+          {
+            "dataType": "number",
             "name": "distanceWalked",
             "dwcAttribute": "measurementValue",
             "measurementUnit": "kilometres",
@@ -276,8 +287,7 @@
             "name": "location",
             "dwcAttribute": "verbatimCoordinates",
             "hideSiteSelection": true,
-            "zoomToProjectArea": true,
-            "validate": "required"
+            "zoomToProjectArea": true
           },
           {
             "name": "dateOfImpact",
@@ -602,6 +612,11 @@
                         "type": "time"
                       },
                       {
+                        "preLabel": "Total time walked (minutes)",
+                        "source": "totalTimeWalkedMinutes",
+                        "type": "number"
+                      },
+                      {
                         "preLabel": "Distance walked (km)",
                         "source": "distanceWalked",
                         "type": "number"
@@ -659,11 +674,6 @@
                     "title": "Nest Information",
                     "items": [
                       {
-                        "preLabel": "Beach",
-                        "source": "beachName",
-                        "type": "selectOne"
-                      },
-                      {
                         "preLabel": "Nest marker number",
                         "source": "nestNumber",
                         "type": "text"
@@ -717,8 +727,13 @@
                       {
                         "boxed": true,
                         "type": "section",
-                        "title": "Nest Location",
+                        "title": "Beach Patrol Information",
                         "items": [
+                          {
+                            "preLabel": "Beach being patrolled",
+                            "source": "beachName",
+                            "type": "selectOne"
+                          },
                           {
                             "includeNotes": false,
                             "orientation": "vertical",
