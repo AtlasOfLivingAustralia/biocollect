@@ -124,6 +124,23 @@
             ]
           },
           {
+            "name": "nestDateTT",
+            "dataType": "date",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "datetime",
+            "measurementUnitID": "nestDateTT",
+            "measurementType": "date",
+            "validate": "past[now]"
+          },
+          {
+            "name": "nestingTimeTT",
+            "dataType": "time",
+            "dwcAttribute": "measurementValue",
+            "measurementUnit": "time",
+            "measurementUnitID": "nestingTimeTT",
+            "measurementType": "time"
+          },
+          {
             "name": "nestNumber",
             "dwcAttribute": "measurementValue",
             "measurementUnit": "unitless",
@@ -878,6 +895,36 @@
                     "title": "Nest Information",
                     "items": [
                       {
+                        "preLabel": "Date of Nest (TT)",
+                        "source": "nestDateTT",
+                        "type": "date"
+                      },
+                      {
+                        "preLabel": "Time of Nesting (if known) TT",
+                        "source": "nestingTimeTT",
+                        "type": "time",
+                        "options": {
+                          "unlimitedHours": true,
+                          "show24Hours": true,
+                          "showSeconds": false,
+                          "minTime": [
+                            12,
+                            0,
+                            0
+                          ],
+                          "maxTime": [
+                            35,
+                            59,
+                            0
+                          ],
+                          "listenForImageEvent": false
+                        }
+                      },
+                      {
+                        "type": "literal",
+                        "source": "<p><a href='https://biocollect-staging.ala.org.au/document/download/2026-12/Turtle_Time_Guide.pdf' target='_blank' rel='noopener noreferrer'>View Turtle Time (TT) Guide (PDF)</a></p>"
+                      },
+                      {
                         "preLabel": "Nest marker number",
                         "source": "nestNumber",
                         "type": "text"
@@ -1117,7 +1164,7 @@
                     "title": "Emergence",
                     "items": [
                       {
-                        "preLabel": "Date of emergence",
+                        "preLabel": "Date of emergence (Turtle Time)",
                         "source": "dateOfEmergence",
                         "type": "date"
                       },
