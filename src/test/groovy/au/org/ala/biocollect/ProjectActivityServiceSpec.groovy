@@ -83,6 +83,19 @@ class ProjectActivityServiceSpec extends Specification implements AutowiredTest{
     def cleanup() {
     }
 
+    def "validate should reject species fields of the wrong type"() {
+        when:
+        projectActivity.speciesFields = speciesFields
+
+        then:
+        service.validate(projectActivity, 'abc') == message
+
+        where:
+        speciesFields | message
+        'abc'         | "speciesFields is not a list"
+        ['abc']       | "At least one speciesField is not a Map"
+    }
+
     def "validate should check site configuration and show appropriate errors"() {
         def message
         when: "Do not check site configuration if survey is not published"

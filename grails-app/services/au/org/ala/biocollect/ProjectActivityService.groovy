@@ -123,12 +123,12 @@ class ProjectActivityService {
         }
 
         if (props?.speciesFields) {
-            if (!props.speciesFields instanceof List) {
+            if (!(props.speciesFields instanceof List)) {
                 return "speciesFields is not a list"
             }
 
             for (Object speciesField : props.speciesFields) {
-                if (!speciesField instanceof Map) {
+                if (!(speciesField instanceof Map)) {
                     return "At least one speciesField is not a Map"
                 }
 
